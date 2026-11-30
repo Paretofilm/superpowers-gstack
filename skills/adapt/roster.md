@@ -10,7 +10,7 @@ unless the user asks for it.
 
 | Skill | Consider relevant when... |
 |---|---|
-| `/superpowers:brainstorming` | Almost always — skip only for trivial projects; digs for context before asking anything, plays back what it heard, asks about the one open thing, and lays out approaches before writing a design doc |
+| `/superpowers:brainstorming` | Almost always — skip only for trivial projects; asks fewer questions, starts by asking why, shows options with a recommendation when there is a choice, and lays out approaches before writing a design doc |
 | `/superpowers:writing-plans` | Almost always — skip only for single-file changes; you review the saved plan before anything runs |
 | `/superpowers:subagent-driven-development` | Projects with 5+ tasks, benefits from parallel TDD |
 | `/superpowers:executing-plans` | Smaller projects (< 5 tasks), or when user wants more control; runs the whole plan then one review at the end |
@@ -35,17 +35,17 @@ unless the user asks for it.
 | `/design-shotgun` | When you want multiple design variants to compare before committing |
 | `/plan-devex-review` | User-started only — a review of developer-facing surfaces (APIs, CLIs, SDKs, libraries) the user asks for; never default routing |
 | `/plan-tune` | Tune plan-skill question preferences (one-time, per-project); answers to ad-hoc question ids now move dimensions when the skill names the signal key |
-| `/autoplan` | User-started only — chains the CEO, eng and design plan reviews in one pass |
+| `/autoplan` | User-started only — chains the CEO, eng and design plan reviews in one pass; a gate that would reopen review folds fixes into the draft first and asks only once at the round cap |
 
 **GStack skills — Phase 3 (Review & QA):**
 
 | Skill | Consider relevant when... |
 |---|---|
-| `/review` | Almost always — pre-merge code review; runs design detector scan first when frontend files are in scope |
+| `/review` | Almost always — pre-merge code review; always runs the Codex second-model review when Codex is ready, and runs the Red Team on diffs over 200 lines; runs design detector scan first when frontend files are in scope |
 | `/qa <url>` | Projects with a browser-accessible UI (include the URL); drives Aside first, bundled Chromium as fallback. Each agent process gets its own tab automatically — use `--session <name>` or `BROWSE_SESSION=<name>` when subagents share one agent process |
 | `/qa-only <url>` | Same, but report-only (no auto-fixes) |
 | `/cso` | Projects handling auth, user data, payments, or external APIs. For security-critical features, run BEFORE `/review`. Daily reports omit candidates without demonstrated in-scope impact; comprehensive mode keeps them as labeled hypotheses |
-| `/design-review` | Projects with visual UI — runs 61 deterministic checks (impeccable engine, consent-gated) before the LLM pass; also scans the rendered DOM on a live URL |
+| `/design-review` | Projects with visual UI — runs 61 deterministic checks (impeccable engine, consent-gated) before the LLM pass; crowded-screen check waits for page resize before measuring; also scans the rendered DOM on a live URL |
 | `/design-html` | When you have an approved design and need production HTML/CSS; slop gate runs before screenshots |
 | `/devex-review` | Developer-facing projects — live audit of onboarding flow, docs, CLI help; drives Aside first |
 | `/investigate` | Bugs discovered AFTER Phase 2 — in QA, staging, or production. Do NOT use during Phase 2 implementation (use `/superpowers:systematic-debugging` instead) |
@@ -54,18 +54,18 @@ unless the user asks for it.
 
 | Skill | Consider relevant when... |
 |---|---|
-| `/ship` | Projects using git with feature branches and PRs; design detector scan runs first when frontend files are in scope. A `train` block in `.gstack/ship-policy.json` enables merge-train mode for the queue |
-| `/land-and-deploy` | Projects with CI/CD deployment pipelines; post-deploy check drives Aside first |
-| `/canary` | Projects with production monitoring needs; drives Aside first, bundled Chromium as fallback |
+| `/ship` | Projects using git with feature branches and PRs; no longer finishes review early on safety-check changes; a test a change breaks now blocks the release; design detector scan runs first when frontend files are in scope |
+| `/land-and-deploy` | Projects with CI/CD deployment pipelines; post-deploy check drives Aside first; outcome is on the `SKILL_END: recorded outcome=<outcome> duration_s=<seconds>` line at the end |
+| `/canary` | Projects with production monitoring needs; drives Aside first, bundled Chromium as fallback; outcome is on the `SKILL_END: recorded outcome=<outcome> duration_s=<seconds>` line at the end |
 | `/landing-report` | Read-only PR queue + sibling-workspace dashboard (workspace-aware ship) |
 | `/setup-deploy` | One-time: configure deploy platform (Fly.io, Vercel, Render, etc.) for `/land-and-deploy` |
 | `/document-release` | Projects with documentation to maintain |
 | `/retro` | Team projects with regular sprint cadence |
 | `/learn` | Long-running projects (> 2 weeks) — saves cross-session learnings |
-| `/setup-gbrain` | Long-running projects wanting cross-session memory (PGLite local or Supabase) |
+| `/setup-gbrain` | Long-running projects wanting cross-session memory (PGLite local or Supabase); works with gbrain 0.60 and Codex; writes GBrain blocks to both CLAUDE.md and AGENTS.md |
 | `/sync-gbrain` | Long-running projects with gbrain — keeps the brain current with this repo's code and refreshes CLAUDE.md search guidance |
 | `/health` | Projects with existing linting, type checking, or test suites; scores disclose coverage (checked and unavailable categories); runs with no checks report N/A |
-| `/make-pdf` | Projects needing publication-quality documentation or reports; renders through Aside when available |
+| `/make-pdf` | Projects needing publication-quality documentation or reports; picked for any PDF request (letters, essays, reports, resumes); tables break between rows and repeat headers across pages; images capped at 6.5 inches tall; renders through Aside when available |
 
 **GStack skills — Utility:**
 
@@ -75,7 +75,7 @@ unless the user asks for it.
 | `/freeze` | Monorepos or projects where edits should be restricted TO a specific directory (allow-list, not block-list) |
 | `/unfreeze` | Clear the `/freeze` boundary mid-session without ending the session |
 | `/guard` | Production / shared-infra work — combines `/careful` warnings with `/freeze` directory lock |
-| `/browse` | Projects needing headless browser interaction beyond QA; drives Aside first, bundled Chromium as fallback. Each agent process gets its own tab automatically |
+| `/browse` | Projects needing headless browser interaction beyond QA; drives Aside first, bundled Chromium as fallback. Each agent process gets its own tab automatically. `--public-only` or `BROWSE_PUBLIC_ONLY=1` blocks connections to localhost, private networks, and cloud metadata addresses |
 | `/scrape` | Projects pulling data from web pages — prototypes a flow once, codifies it via `/skillify`; drives Aside first |
 | `/skillify` | After a successful `/scrape` — persists the flow as a permanent browser-skill so future calls run in ~200ms |
 | `/open-gstack-browser` | Projects wanting a visible AI-controlled Chromium with live activity feed |
