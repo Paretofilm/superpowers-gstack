@@ -1,5 +1,51 @@
 # Changelog
 
+## [3.20.0] - 2026-11-30
+
+**GStack v1.105.6.0 brings a large batch of `/gstack-ship` correctness fixes, crowded-screen layout improvements, secrets-check refinements, `/autoplan` gate improvements, `/make-pdf` layout fixes, `/browse` public-only mode, `/setup-gbrain` gbrain 0.60 compatibility, and `/review` now always runs the Codex second-model review. Superpowers 7.0.2 retunes brainstorming to ask fewer, better questions and fixes bootstrap problems on six harnesses.**
+
+### GStack (v1.105.6.0)
+
+- **`/gstack-ship` no longer finishes review early on changes to safety checks**, and a test a change breaks now blocks the release in the same pull request, even when the broken test file is not part of the change. Suggestions to add a missing test remain notes.
+- **`/autoplan` no longer asks the owner again about things already approved at an earlier gate.** A gate that would reopen review now folds fixes into draft 2 first and runs `gstack-autoplan revise` before asking anyone; the owner gets one ask at the round cap instead of two. `GATE_WILL_REOPEN_REVIEW: yes` signals this in output.
+- **A macOS or Windows CI check now clears when CI intentionally skipped it** (e.g. a TypeScript-only change on a macOS-only workflow), provided the run tested the exact commit, the workflow and skip-deciding files match the base branch, and no newer run failed.
+- **`/review` always runs the Codex second-model review when Codex is ready**, and runs the Red Team on diffs over 200 lines. Both were previously skipped in headless sessions.
+- **`/browse` gains `--public-only` mode** (`BROWSE_PUBLIC_ONLY=1`): every connection the browser makes is refused when it points at localhost, a private network, or a cloud metadata address. With the flag off, nothing changes.
+- **`/make-pdf` fixes layout problems** when a long table or tall photo follows the title: tables now start under the intro, break only between rows, and repeat their header on each page. Images are capped at 6.5 inches tall. `/make-pdf` is now also picked when you ask for any PDF (letters, essays, reports, resumes), not only when handing it a markdown file.
+- **`/setup-gbrain` works with gbrain 0.60 and Codex**, passes `--yes` to `gbrain embed --stale` to avoid a confirmation prompt, and writes `## GBrain Configuration` and `## GBrain Search Guidance` blocks to AGENTS.md as well as CLAUDE.md.
+- **The crowded-screen layout check now waits for the page to react to a new screen size** before measuring, fixing false reports on pages that rearrange content on resize.
+- **The secrets check no longer blocks a fake password in a test URL whose host is reserved for documentation** (`.example`, `example.com`, `example.net`, `example.org`, `.test`, `.invalid`). A password on `localhost`, an IP address, or any other host still blocks.
+- **The secrets check catches more patterns**: Google API keys in base64 text, keys in JavaScript/TypeScript/Go `const`/`let`/`var` declarations, and provider keys reported once under their own rule. JSON key paths, run folders and base64 noise no longer raise false alarms.
+- **The unattended guide names the result line for `/canary` and `/land-and-deploy`**: both print `SKILL_END: recorded outcome=<outcome> duration_s=<seconds>` at the end; the CI gate's `VERDICT` line is the one result a tool writes.
+- **`/gstack-ship` receipt and review fixes**: tabs in files (TSV, Makefile, Go) no longer trigger `APPROVAL_DIFF_UNREADABLE`; reviews now run on Capy threads using an OpenAI model via shell file-writing; finishing a release no longer asks for a new review when the only files changed are ones the base branch keeps out of every reviewer's view.
+- **A new app's first try is checked on the exact build its owner will get**, requiring one install/open link and one real end-to-end task with no localhost references. A plan that leaves out something the owner asked for lists it as `Asked for: ...` and turns it into a lettered choice on the approval page.
+- **The stable release holds back a commit the weekly benchmark measured as worse than the current stable**, except for security, data-loss and regression fixes.
+- **Memory ingest finds transcripts when `CLAUDE_CONFIG_DIR` or `CODEX_HOME` are set**, falling back to the home folder when unset.
+- **`gstack-pregate clear` now requires the run to be at the recorded head and tree**, with the lane's job having passed or been verifiably skipped by a base-branch gate.
+- **Outside contributions are now triaged as they arrive**: real bugs get fixed, small correct fixes get taken, and the rest are closed politely without first asking the project owner.
+- **Pull requests merge directly on their own passing head**, and their description shows at most three plain lines before everything else is folded away.
+
+### Superpowers (v7.0.2)
+
+- **Brainstorming asks fewer questions**: it asks only when the answer would change what gets built and nothing already answers it; otherwise it states its call as a proposal you can correct. Process decisions (where files go, how to show something) are its own calls.
+- **When you haven't said why you want something, that is the first thing it asks**, openly, with no example answers.
+- **When there is a choice it can name, it shows the options with a recommendation.** In test scenarios, 7.0.1 asked a bare "which one?" in 8 of 8 runs; this release laid out the options and recommended one in 8 of 8.
+- **`start-server.sh --project-dir .` now works.** The script resolves the directory before `cd`ing, fixing a path derivation bug that prevented the server from starting.
+- **Copilot on Windows now gets the bootstrap.** `hooks.json` now includes a `powershell` form of the SessionStart command.
+- **The SessionStart hook starts no child processes**, saving tens of milliseconds per startup on Git Bash.
+- **On a Unix system without bash, `run-hook.cmd` falls back to zsh, or exits quietly** instead of failing with `bash: not found`.
+- **Every prompt now gets the bootstrap** in the Pi extension; previously only the first prompt of a session received it.
+- **The `skills` filter on the Superpowers package entry works**: the extension was re-adding the whole `skills/` directory after the filter ran, so `"skills": []` still loaded all skills.
+- **`delegate_task` subagents no longer get the controller's bootstrap**, preventing child agents from loading `using-superpowers` instead of doing their task.
+- **OpenCode registers skills as bare ids** (`brainstorming`, not `superpowers:brainstorming`); the bootstrap now says to use bare skill ids.
+- **A prompt mentioning `EXTREMELY_IMPORTANT` no longer turns the bootstrap off**; the plugin now looks for the bootstrap's own first line.
+- **OpenCode 2's compaction and generate requests carry the bootstrap.**
+- **The SessionStart hook now runs on Debian and Ubuntu** in Muse; it now runs with `bash` instead of `sh`.
+- **SDD and executing-plans helpers act on the repository of the current directory** (as `git` does) and accept `-C DIR` to point at another; outside a repository they exit with a clear message.
+- **`task-brief` finds tasks with IDs like `A1`, `6b`, and `2.1`**, and refuses a brief where an unclosed code fence ran to the end of the plan.
+- **On Windows, the helpers print paths PowerShell can open** (e.g. `C:\Users\…` instead of `/c/Users/…`).
+- **`systematic-debugging` no longer installs its own test scenarios** next to `SKILL.md`; they now live under `tests/`.
+
 ## [3.19.0] - 2026-11-02
 
 **GStack gains `gstack-clean`, browser tab isolation, touch device emulation, a lite skill loadout for Opus 5.5, CEO-only shadow mode, and several bug fixes. Superpowers 7.0.1 retunes brainstorming and trims three skills for compaction survival on Claude Code.**

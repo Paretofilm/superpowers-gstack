@@ -290,19 +290,19 @@ Something went wrong?  → /superpowers:diagnosing-superpowers
 | `/plan-design-review` | Validating design |
 | `/plan-devex-review` | Validating developer experience |
 | `/plan-tune` | Tune plan-skill question preferences (one-time, per-project); answers to ad-hoc questions now move dimensions when the skill names the signal key |
-| `/autoplan` | Chains all three reviews; Eng review runs last, always |
-| `/review` | Pre-merge code review (8 lenses, incl. advisory simplification) |
+| `/autoplan` | Chains all three reviews; Eng review runs last, always; a gate that would reopen review now folds fixes into the draft first and asks only once at the round cap |
+| `/review` | Pre-merge code review (8 lenses, incl. advisory simplification); always runs the Codex second-model review when Codex is ready, and runs the Red Team on diffs over 200 lines |
 | `/qa <url>` | Browser-based testing; each agent process now gets its own tab automatically — use `--session <name>` or `BROWSE_SESSION=<name>` when subagents share one process |
 | `/cso` | Security audit (daily reports now omit candidates without demonstrated in-scope impact) |
-| `/design-review` | Visual audit; runs 61 deterministic checks (impeccable engine, consent-gated) before the LLM pass |
+| `/design-review` | Visual audit; runs 61 deterministic checks (impeccable engine, consent-gated) before the LLM pass; crowded-screen check now waits for page resize before measuring |
 | `/design-consultation` | Design system from scratch; writes open DESIGN.md format |
 | `/design-shotgun` | Generate multiple design variants |
 | `/design-html` | Finalize design as production HTML/CSS; slop gate runs before screenshots |
 | `/devex-review` | Live developer experience audit |
 | `/investigate` | Bug root cause (QA/production) |
-| `/ship` | Create PR and deploy; design pass runs mechanical scan first |
-| `/land-and-deploy` | Merge and verify |
-| `/canary` | Post-deploy monitoring |
+| `/ship` | Create PR and deploy; design pass runs mechanical scan first; no longer finishes review early on safety-check changes, and a test a change breaks now blocks the release |
+| `/land-and-deploy` | Merge and verify; outcome is on the `SKILL_END: recorded outcome=<outcome> duration_s=<seconds>` line at the end |
+| `/canary` | Post-deploy monitoring; outcome is on the `SKILL_END: recorded outcome=<outcome> duration_s=<seconds>` line at the end |
 | `/landing-report` | Read-only PR queue + sibling-workspace dashboard |
 | `/setup-deploy` | Configure deploy platform (one-time) |
 | `/document-release` | Update docs |
@@ -315,22 +315,22 @@ Something went wrong?  → /superpowers:diagnosing-superpowers
 | `/freeze` | Restrict edits to one directory |
 | `/unfreeze` | Clear the freeze boundary mid-session |
 | `/guard` | Full safety: `/careful` + `/freeze` combined |
-| `/browse` | Headless browser (Aside first, bundled Chromium fallback); each agent gets its own tab automatically |
+| `/browse` | Headless browser (Aside first, bundled Chromium fallback); each agent gets its own tab automatically; `--public-only` or `BROWSE_PUBLIC_ONLY=1` blocks connections to localhost, private networks, and cloud metadata addresses |
 | `/open-gstack-browser` | Launch GStack Browser (Chromium + sidebar) |
 | `/pair-agent` | Pair a remote AI agent with your browser; a re-pair with the same `--client` and a narrower `--restrict` revokes the old session immediately |
 | `/setup-browser-cookies` | Import cookies for authenticated tests |
 | `/benchmark` | Performance regression detection |
 | `/benchmark-models` | Cross-model benchmark |
-| `/make-pdf` | Markdown to publication-quality PDFs |
+| `/make-pdf` | Markdown to publication-quality PDFs; picked when you ask for any PDF (letters, essays, reports, resumes), not only when handing it a markdown file; tables break between rows and repeat headers across pages; images capped at 6.5 inches tall |
 | `/learn` | Save cross-session learnings |
-| `/setup-gbrain` | Onboard cross-session memory (gbrain) |
+| `/setup-gbrain` | Onboard cross-session memory (gbrain); indexes with gbrain 0.60, works with Codex, and writes GBrain blocks to both CLAUDE.md and AGENTS.md |
 | `/codex` | OpenAI Codex CLI second opinion; defaults to GPT-6 Astra (override with `GSTACK_CODEX_MODEL`) |
 
 ### Superpowers Commands
 
 | Command | When to Use |
 |---------|------------|
-| `/superpowers:brainstorming` | Refining technical approach; digs for context before asking anything, plays back what it heard, asks about the one thing still open, and lays out approaches before writing a design doc |
+| `/superpowers:brainstorming` | Refining technical approach; asks fewer questions, starts by asking why, shows options with a recommendation when there is a choice, and lays out approaches before writing a design doc |
 | `/superpowers:writing-plans` | Creating TDD task breakdown; saved plan shown for review before anything runs |
 | `/superpowers:subagent-driven-development` | Executing with subagents + TDD |
 | `/superpowers:executing-plans` | Inline execution (small projects); runs the whole plan, then one review at the end |
