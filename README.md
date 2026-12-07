@@ -301,9 +301,9 @@ Something went wrong?  → /superpowers:diagnosing-superpowers
 | `/devex-review` | Live developer experience audit |
 | `/investigate` | Bug root cause (QA/production) |
 | `/ship` | Create PR and deploy; design pass runs mechanical scan first |
-| `/land-and-deploy` | Merge and verify |
+| `/land-and-deploy` | Merge and verify; reads pinned version files via `gstack-version-bump at <ref>` for duplicate-version drift checks |
 | `/canary` | Post-deploy monitoring |
-| `/landing-report` | Read-only PR queue + sibling-workspace dashboard |
+| `/landing-report` | Read-only PR queue + sibling-workspace dashboard; reads pinned version files via `gstack-version-bump at <ref>` |
 | `/setup-deploy` | Configure deploy platform (one-time) |
 | `/document-release` | Update docs |
 | `/retro` | Sprint retrospective; harvests shortcut-debt markers |
@@ -325,12 +325,15 @@ Something went wrong?  → /superpowers:diagnosing-superpowers
 | `/learn` | Save cross-session learnings |
 | `/setup-gbrain` | Onboard cross-session memory (gbrain) |
 | `/codex` | OpenAI Codex CLI second opinion; defaults to GPT-6 Astra (override with `GSTACK_CODEX_MODEL`) |
+| `/ci-audit` | Audit GitHub Actions runner spend, cache reuse, concurrency, and VM defaults (ops pack) |
+| `/port` | Incremental large-codebase migrations with porting playbook and GitHub Actions templates (dev-tools pack) |
+| `/spec` | File issues into another repository via `GH_REPO` or `gh repo set-default`; anchors code references by symbol or section |
 
 ### Superpowers Commands
 
 | Command | When to Use |
 |---------|------------|
-| `/superpowers:brainstorming` | Refining technical approach; digs for context before asking anything, plays back what it heard, asks about the one thing still open, and lays out approaches before writing a design doc |
+| `/superpowers:brainstorming` | Refining technical approach; asks fewer questions, starts by asking why, shows options with a recommendation when there's a choice to make |
 | `/superpowers:writing-plans` | Creating TDD task breakdown; saved plan shown for review before anything runs |
 | `/superpowers:subagent-driven-development` | Executing with subagents + TDD |
 | `/superpowers:executing-plans` | Inline execution (small projects); runs the whole plan, then one review at the end |

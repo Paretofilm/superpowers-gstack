@@ -1,5 +1,50 @@
 # Changelog
 
+## [3.20.0] - 2026-12-07
+
+**GStack v1.109.0.0 adds `/ci-audit` runtime hardening, `/port` for large codebase migrations, `/spec` symbol-anchored code references, `/land-and-deploy` and `/landing-report` pinned-version-file support, leaner `/context-save` and `/context-restore` checkpoints, and numerous reliability fixes. Superpowers v7.0.2 further tunes brainstorming to ask fewer questions, start with why, and present options with a recommendation.**
+
+### GStack (v1.109.0.0)
+
+- **`/ci-audit` runtime hardening**: budget `--max-job-calls` by expected attempt calls instead of one-per-run so busy repositories with retries stay at `exact` coverage; replace fixed-position sampling within strata with hash-keyed sampling to prevent aliasing; normalize `--keep-file` owner IDs via alphanumeric folding; join GitHub billing CSV `Organization` and `Repository` columns into `org/repo`, reject invalid quantities, and separate non-Actions products into `non_actions_usd`; fire `CI-00` when even a `lower_bound` week exceeds the jump threshold; fix `CI-04` for unbalanced apostrophes and chained/exec sleep commands.
+- **`/port` skill added** (opt-in, `dev-tools` pack): incremental large-codebase migrations with `bin/gstack-port` CLI (`init-config`, `schema`, `plan`, `check-slice --run-parity`, `status`, `sync`, `audit`), porting playbook, and copy-paste GitHub Actions templates.
+- **`/land-and-deploy` and `/landing-report` now read pinned version files** via `gstack-version-bump at <ref>` so repositories pinning their version in `package.json` or another file through `.gstack/version-path` show real version labels instead of `unavailable: bad version` or `0.0.0.0`.
+- **`/spec` now anchors code references by symbol or section** (and commit-pinned line links when exact code is evidence) instead of bare line numbers that drift after edits; also documents cross-repository issue filing via `GH_REPO` or `gh repo set-default`.
+- **Leaner `/context-save` and `/context-restore`**: moved to minimal housekeeping tier (`preamble-tier: 0`) with no shared preamble; cuts invoked skill prompt tokens 51.7% on save and 45.8% on restore; non-code and stub saves now preserve still-open Active Decisions, Reversals, and Open Promises from the prior same-branch checkpoint; added per-session SHA-256 preamble deduplication.
+- **`gstack-approvals` multi-drive fix**: no longer auto-selects a shared drive's `approvals/` folder when more than one `captain-*` drive exists; falls back to private project-user folder or local storage unless `GSTACK_APPROVALS_DIR` is set.
+- **Review risk classification**: path-exclusion checks now inspect both added and removed lines of static markup, vector, and structured-doc files under token-named paths instead of flagging them as secrets by path alone.
+- **`gstack-ship-queue ready --fixes-base-red`**: validates key prefixes and indices upfront before writing a readiness record; stable release cuts derive the repository name from `--repo` slug.
+- **`gstack-context-checkpoint` hardening**: recognizes non-code Q&A placeholders as stub entries; `--replace` checkpoints seed their own new decisions for later stub saves; accumulated reversals across intermediate checkpoints during multi-hop restore backfill; pruned contradicted prior opposite reversal lines on re-reversal.
+- **Daily brain-sync fix**: silent daily artifacts pull failures now surface in skill start, `gstack-brain-sync --status`, and `gstack-doctor`; `.brain-last-pull` written only on success so failed pulls retry instead of waiting 24 hours.
+- **`/autoplan` fix**: returns a corrective `foreign_install` denial naming the canonical section path instead of an unrecoverable `evidence` error when reading a nonexistent section path.
+- **`gstack-team-init` CLAUDE.md**: generated sections now name `/gstack-ship` instead of `/ship`, qualify `/browse` on installing the optional `browser` pack, and wrap generated sections in hash-checked begin/end markers for safe in-place updates.
+- **JSONL append fix**: `appendJsonl` checks the last byte of an existing non-empty file and prepends a newline when missing, keeping both the previous record and the newly written record readable.
+- **`/review` and Codex `$review`**: replaced remaining `adversarial`, `red-team`, and `bypass` prompt wording with neutral defensive-engineering terms (`edge-case-audit`, `cross-cutting`, `authorization gap`, `control gap`, `gate integrity gap`) while keeping full security checks; calibrated severity rules so verified concrete behavioral defects stay `CRITICAL`; enforced `gstack-review-precision gate` in the completion contract whenever `CRITICAL >= 1`; added offline local base-ref fallbacks.
+- **`gstack-review-plan --json`**: compacted output when `review_exclude_paths` is active; added `--json-out <file>` to avoid 64 MiB pipe buffer overflow on large diffs.
+- **`gstack-diff-scope`**: moved path classification and template-UI detection to a streaming Bun helper with `--no-renames` so PRs touching 250,000+ files finish in seconds instead of timing out.
+- **`gstack-review-precision gate`**: accepts natural JSONL field aliases with canonical keys taking precedence; documents one-line JSONL input schema in `--help` and reference docs.
+- **`/retro` commit streaks**: sorts unique commit author dates newest-first before walking consecutive days so rebased or cherry-picked commits no longer pull the streak anchor backward.
+- **`/gstack-ship` reruns**: skips the currently checked-out branch when scanning `origin` branches so rerunning on an already-bumped branch keeps its own version slot.
+- **`/gstack-ship` review freshness**: deferred critical findings in untouched base files verified against git diff; targeted review accepts plain doc edits combined with owner-approved file edits; PR updates fall back to REST `gh api` PATCH when `gh pr edit` lacks `read:org` scope.
+- **`gstack-upgrade` migration fix**: `v1.27.0.0.sh` now inspects the repository name in the remote URL before attempting a GitHub rename, skipping it when the repository has a custom name.
+- **`operational_learnings` config toggle**: `gstack-config set operational_learnings off` stops automatic `~/.gstack` learning writes immediately and omits those sections across `./setup` and `/gstack-upgrade`.
+- **Skill description cap**: all 15 shipped skill descriptions tightened to 160 characters or fewer so Claude Code stops truncating them in its skill listing; cap enforced in CI.
+- **openSUSE support**: installs the color-emoji font using `zypper` during `./setup` and adds `zypper` commands to Linux install hints for `unzip`, `poppler`, and `Xvfb`.
+- **Daily issue-intake triage**: added automation template (`captain/templates/automation-issue-intake.md`) and triage schedule docs for Capy and standalone setups.
+- **Gemini image-model billing fix**: stopped docs from calling Gemini image-generation keys free; free-tier 429s on image requests now report that Gemini image models have no free tier.
+
+### Superpowers (v7.0.2)
+
+- **Brainstorming asks fewer questions and starts with why**: only asks when the answer would change what gets built and nothing already answers it; when you haven't said why you want something, that's the first question; when there's a choice it can name, it shows options with a recommendation. In blind-graded tests, filler questions dropped from 41 (7.0.1) to 23, the reason behind the request came out first in 33 of 33 conversations, and nothing was built before approval.
+- **`start-server.sh --project-dir .` now works**: the script resolves the directory before deriving paths from a relative `--project-dir`.
+- **Hooks**: Copilot on Windows now gets the bootstrap via a `powershell` form of the SessionStart command; SessionStart hook starts no child processes (was six on Git Bash, costing tens of milliseconds per startup); Unix systems without bash fall back to zsh or exit quietly instead of exiting 127.
+- **Pi**: every prompt now gets the bootstrap (was turned off after the first prompt, also breaking prompt caching on second prompt); `skills` filter on the Superpowers package entry now works (`"skills": []` no longer loads all skills).
+- **Hermes Agent**: `delegate_task` subagents no longer get the controller's bootstrap.
+- **OpenCode**: bootstrap tells the model to use bare skill ids; a prompt mentioning `EXTREMELY_IMPORTANT` no longer turns the bootstrap off; OpenCode 2's compaction and generate requests carry the bootstrap.
+- **Muse**: SessionStart hook now runs on Debian and Ubuntu (was failing with exit 2 where `sh` is dash).
+- **SDD and Executing Plans helpers**: act on the repository of the current directory and take `-C DIR` to point at another; skills say to run helpers by absolute path; `task-brief` finds tasks with IDs like `A1`, `6b`, and `2.1` and refuses a brief where an unclosed code fence ran to the end of the plan; on Windows, helpers print paths PowerShell can open.
+- **Systematic Debugging**: skill no longer installs its own test scenarios next to `SKILL.md` where an agent mid-task could find them; they now live under `tests/`.
+
 ## [3.19.0] - 2026-11-02
 
 **GStack gains `gstack-clean`, browser tab isolation, touch device emulation, a lite skill loadout for Opus 5.5, CEO-only shadow mode, and several bug fixes. Superpowers 7.0.1 retunes brainstorming and trims three skills for compaction survival on Claude Code.**

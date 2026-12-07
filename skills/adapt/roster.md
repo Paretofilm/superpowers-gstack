@@ -10,7 +10,7 @@ unless the user asks for it.
 
 | Skill | Consider relevant when... |
 |---|---|
-| `/superpowers:brainstorming` | Almost always — skip only for trivial projects; digs for context before asking anything, plays back what it heard, asks about the one open thing, and lays out approaches before writing a design doc |
+| `/superpowers:brainstorming` | Almost always — skip only for trivial projects; asks fewer questions, starts with why, shows options with a recommendation when there's a choice, and lays out approaches before writing a design doc |
 | `/superpowers:writing-plans` | Almost always — skip only for single-file changes; you review the saved plan before anything runs |
 | `/superpowers:subagent-driven-development` | Projects with 5+ tasks, benefits from parallel TDD |
 | `/superpowers:executing-plans` | Smaller projects (< 5 tasks), or when user wants more control; runs the whole plan then one review at the end |
@@ -36,6 +36,7 @@ unless the user asks for it.
 | `/plan-devex-review` | User-started only — a review of developer-facing surfaces (APIs, CLIs, SDKs, libraries) the user asks for; never default routing |
 | `/plan-tune` | Tune plan-skill question preferences (one-time, per-project); answers to ad-hoc question ids now move dimensions when the skill names the signal key |
 | `/autoplan` | User-started only — chains the CEO, eng and design plan reviews in one pass |
+| `/spec` | User-started only — file issues into another repository your team owns via `GH_REPO` or `gh repo set-default`; anchors code references by symbol or section name |
 
 **GStack skills — Phase 3 (Review & QA):**
 
@@ -49,15 +50,16 @@ unless the user asks for it.
 | `/design-html` | When you have an approved design and need production HTML/CSS; slop gate runs before screenshots |
 | `/devex-review` | Developer-facing projects — live audit of onboarding flow, docs, CLI help; drives Aside first |
 | `/investigate` | Bugs discovered AFTER Phase 2 — in QA, staging, or production. Do NOT use during Phase 2 implementation (use `/superpowers:systematic-debugging` instead) |
+| `/ci-audit` | Projects using GitHub Actions — audits runner spend, volatile cache keys, sleeps on paid runners, free-runner candidates, workflow concurrency, and ephemeral cloud VM defaults (opt-in, `ops` pack) |
 
 **GStack skills — Phase 4 (Ship & Monitor):**
 
 | Skill | Consider relevant when... |
 |---|---|
 | `/ship` | Projects using git with feature branches and PRs; design detector scan runs first when frontend files are in scope. A `train` block in `.gstack/ship-policy.json` enables merge-train mode for the queue |
-| `/land-and-deploy` | Projects with CI/CD deployment pipelines; post-deploy check drives Aside first |
+| `/land-and-deploy` | Projects with CI/CD deployment pipelines; reads pinned version files via `gstack-version-bump at <ref>`; post-deploy check drives Aside first |
 | `/canary` | Projects with production monitoring needs; drives Aside first, bundled Chromium as fallback |
-| `/landing-report` | Read-only PR queue + sibling-workspace dashboard (workspace-aware ship) |
+| `/landing-report` | Read-only PR queue + sibling-workspace dashboard; reads pinned version files via `gstack-version-bump at <ref>` |
 | `/setup-deploy` | One-time: configure deploy platform (Fly.io, Vercel, Render, etc.) for `/land-and-deploy` |
 | `/document-release` | Projects with documentation to maintain |
 | `/retro` | Team projects with regular sprint cadence |
@@ -88,6 +90,7 @@ unless the user asks for it.
 | `/benchmark` | Projects with performance monitoring needs; drives Aside first |
 | `/benchmark-models` | Projects comparing AI model performance |
 | `/codex` | Projects needing second opinions or adversarial code review; defaults to GPT-6 Astra (override with `GSTACK_CODEX_MODEL`) |
+| `/port` | Projects undertaking large-codebase migrations — incremental porting with plan, parity checks, sync, and audit (opt-in, `dev-tools` pack) |
 | `/superpowers-gstack:autoimplement` | Multi-phase plans — one subagent per phase, `/review` + `/pitfall-verification` chained at every phase boundary (`/review` owns the Codex pass; pitfall adds domain inference and the third lens per tier). Active pre-flight reviews the plan body before Phase 1 unless the latest plan commit matches `^(chore\|fix)\(plan\):[[:space:]]*pre-flight([[:space:]]\|$)`. Refuses on <2 phases, missing per-phase commit steps, uncommitted files that overlap the plan's `Files:`, or plans touching migrations/secrets/credentials/.env/.ssh. |
 | `/superpowers-gstack:office-hours-track-aware` | User-started only — reached when the user types `/office-hours` (the intercept below); never default routing. Wraps `/office-hours` with track inference (web vs native), inline platform question, design-doc relocation, and an Artifact preview before the approval gate. **Intercepts `/office-hours`** — see routing-intercept rules below. |
 | `/superpowers-gstack:swiftui-design-consultation` | Native SwiftUI projects — produces DESIGN.md + Swift Package starter; equivalent to /design-consultation for web. Inlines the platform question (iOS/macOS/both) on first run if `.gstack/track` is missing. |
